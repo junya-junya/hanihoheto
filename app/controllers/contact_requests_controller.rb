@@ -1,11 +1,21 @@
 class ContactRequestsController < AuthenticatedController
   def new
     @profile = Profile.find(params[:profile_id])
+    if @profile.user_id == current_user.id
+      redirect_to profiles_path, alert: "自分自身にはコンタクト申請できません。"
+      return
+    end
+
     @contact_request = ContactRequest.new
   end
 
   def create
     @profile = Profile.find(params[:profile_id])
+    if @profile.user_id == current_user.id
+      redirect_to profiles_path, alert: "自分自身にはコンタクト申請できません。"
+      return
+    end
+
     @contact_request = ContactRequest.new(
       sender_id: current_user.id,
       receiver_id: @profile.user_id,
@@ -45,6 +55,11 @@ class ContactRequestsController < AuthenticatedController
   def approve
     begin
       x = current_user.received_contact_requests.find(params[:id])
+      if x.sender_id == current_user.id
+        redirect_to received_contact_requests_path, alert: "自分自身の申請は承認できません。"
+        return
+      end
+
       if x.status == "approved"
         redirect_to received_contact_requests_path, notice: "この申請はすでに承認済みです。"
         return

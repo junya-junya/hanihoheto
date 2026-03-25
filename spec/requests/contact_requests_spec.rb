@@ -9,6 +9,27 @@ RSpec.describe "ContactRequests", type: :request do
 
       expect(response).to redirect_to(new_user_session_path)
     end
+
+    it "ログイン済みユーザーでも送信先のメールアドレスは表示しない" do
+      sender = create(:user, email: "sender@example.com")
+      receiver = create(:user, email: "receiver@example.com")
+      sign_in sender
+
+      get new_profile_contact_request_path(receiver.profile)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(receiver.profile.display_name)
+      expect(response.body).not_to include(receiver.email)
+    end
+
+    it "自分自身のプロフィールには申請画面を開けない" do
+      sender = create(:user, email: "sender@example.com")
+      sign_in sender
+
+      get new_profile_contact_request_path(sender.profile)
+
+      expect(response).to redirect_to(profiles_path)
+    end
   end
 
   describe "POST /profiles/:profile_id/contact_requests" do
@@ -29,6 +50,22 @@ RSpec.describe "ContactRequests", type: :request do
       expect(ContactRequest.last.sender).to eq(sender)
       expect(ContactRequest.last.receiver).to eq(receiver)
       expect(ContactRequest.last.status).to eq("pending")
+    end
+
+    it "自分自身への申請は作成しない" do
+      sender = create(:user, email: "sender@example.com")
+      sign_in sender
+
+      expect do
+        post profile_contact_requests_path(sender.profile), params: {
+          contact_request: {
+            message: "自分宛てです。"
+          }
+        }
+      end.not_to change(ContactRequest, :count)
+
+      expect(response).to redirect_to(profiles_path)
+      expect(sender.profile.reload.received_contact_requests_count).to eq(0)
     end
   end
 
@@ -58,6 +95,17 @@ RSpec.describe "ContactRequests", type: :request do
 
       expect(response).to redirect_to(received_contact_requests_path)
       expect(contact_request.reload.status).to eq("approved")
+    end
+
+    it "自分自身の申請は承認できない" do
+      user = create(:user, email: "self@example.com")
+      contact_request = create(:contact_request, sender: user, receiver: user, status: "pending")
+      sign_in user
+
+      patch approve_contact_request_path(contact_request)
+
+      expect(response).to redirect_to(received_contact_requests_path)
+      expect(contact_request.reload.status).to eq("pending")
     end
   end
 end
