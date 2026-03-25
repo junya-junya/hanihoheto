@@ -3,7 +3,7 @@
 ## 機能概要
 - プロフィール一覧から他ユーザーへコンタクト申請を送れる機能を追加した
 - 受験者には「新しく追加されたコンタクト申請まわりを見てください」と事前共有する想定
-- 主なレビュー対象は `ContactRequestsController`、`ContactRequest`、関連マイグレーション
+- 主なレビュー対象は `ContactRequestsController` と `ContactRequest`
 
 ## 仕込んだ隙の一覧
 
@@ -31,9 +31,8 @@
 - メール送信をDB更新完了前に `deliver_now` している
 - 保存失敗や途中失敗でもメールだけ飛ぶ可能性がある
 
-### validation / DB制約不足
+### validation不足
 - `ContactRequest` に必要な validation をほぼ入れていない
-- DB 側でも foreign key、unique index、check constraint などを付けていない
 
 ## 本来の修正方針
 - 申請作成と承認は `ContactRequest` のメソッドや専用サービスに寄せ、コントローラは入出力だけにする
@@ -42,10 +41,9 @@
 - メール送信は commit 後に `deliver_later` でジョブ化する
 - rescue は想定している例外に限定し、失敗時はログやエラー表示を明示する
 - モデルには `presence`、`inclusion`、必要に応じて `uniqueness` を追加する
-- DB には foreign key、`null: false`、unique index、status 用の check constraint を追加する
 
 ## 採点補助メモ
 - `fat controller`、`transaction 不足`、`副作用タイミング不正` を拾えればかなり良い
 - 命名、重複ロジック、広すぎる rescue まで触れられるとレビューの質は高い
-- validation と DB 制約の両方に触れられると設計面まで見えている判断材料になる
+- validation 不足まで触れられると設計面まで見えている判断材料になる
 - すべてを拾えなくても、優先順位を付けて重大な問題から指摘できていれば十分評価対象になる

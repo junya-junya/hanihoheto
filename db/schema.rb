@@ -15,14 +15,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_03_25_120010) do
   enable_extension "plpgsql"
 
   create_table "contact_requests", force: :cascade do |t|
-    t.bigint "sender_id"
-    t.bigint "receiver_id"
-    t.text "message"
-    t.string "status"
+    t.bigint "sender_id", null: false
+    t.bigint "receiver_id", null: false
+    t.text "message", null: false
+    t.string "status", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["receiver_id"], name: "index_contact_requests_on_receiver_id"
+    t.index ["sender_id", "receiver_id"], name: "index_contact_requests_on_pending_sender_and_receiver", unique: true, where: "((status)::text = 'pending'::text)"
     t.index ["sender_id"], name: "index_contact_requests_on_sender_id"
+    t.check_constraint "char_length(btrim(message)) > 0", name: "contact_requests_message_present_check"
+    t.check_constraint "sender_id <> receiver_id", name: "contact_requests_sender_receiver_check"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying]::text[])", name: "contact_requests_status_check"
   end
 
   create_table "profiles", force: :cascade do |t|
@@ -51,5 +55,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_03_25_120010) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "contact_requests", "users", column: "receiver_id", name: "fk_contact_requests_receiver_id"
+  add_foreign_key "contact_requests", "users", column: "sender_id", name: "fk_contact_requests_sender_id"
   add_foreign_key "profiles", "users"
 end
