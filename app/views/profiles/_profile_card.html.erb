@@ -1,0 +1,33 @@
+<article class="profile-card <%= "profile-card--highlight" if local_assigns[:highlight] %>">
+  <header class="profile-card__head">
+    <h3><%= profile.display_name %></h3>
+    <p class="profile-card__email"><%= profile.user.email %></p>
+  </header>
+
+  <dl class="profile-card__details">
+    <div>
+      <dt>役割</dt>
+      <dd><%= profile.occupation.presence || "未設定" %></dd>
+    </div>
+
+    <div>
+      <dt>居住地</dt>
+      <dd><%= profile.location.presence || "未設定" %></dd>
+    </div>
+
+    <div>
+      <dt>ウェブサイト</dt>
+      <dd><%= profile_website_link(profile) || "未設定" %></dd>
+    </div>
+  </dl>
+
+  <div class="profile-card__bio">
+    <p class="profile-card__label">自己紹介</p>
+
+    <% if profile.bio.present? %>
+      <%= simple_format(h(profile.bio), {}, wrapper_tag: "div") %>
+    <% else %>
+      <p class="muted">まだ自己紹介は登録されていません。</p>
+    <% end %>
+  </div>
+</article>

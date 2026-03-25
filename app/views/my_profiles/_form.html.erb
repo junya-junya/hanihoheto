@@ -1,0 +1,45 @@
+<%= form_with model: profile, url: my_profile_path, class: "stacked-form" do |form| %>
+  <% if profile.errors.any? %>
+    <section class="form-errors">
+      <h2>入力内容を確認してください。</h2>
+      <ul>
+        <% profile.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <div class="form-grid">
+    <div class="field">
+      <%= form.label :display_name, "表示名" %>
+      <%= form.text_field :display_name, maxlength: 50, required: true, placeholder: "例: 山田 花子" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :occupation, "役割" %>
+      <%= form.text_field :occupation, maxlength: 80, placeholder: "例: バックエンドエンジニア" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :location, "居住地" %>
+      <%= form.text_field :location, maxlength: 80, placeholder: "例: 東京都" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :website, "ウェブサイト" %>
+      <%= form.text_field :website, maxlength: 255, placeholder: "例: example.com" %>
+      <span class="field__hint">https:// がなくても表示時に補います。</span>
+    </div>
+
+    <div class="field field--full">
+      <%= form.label :bio, "自己紹介" %>
+      <%= form.text_area :bio, rows: 6, maxlength: 300, placeholder: "簡単な自己紹介を書いてください。" %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= link_to "キャンセル", profiles_path, class: "button button--secondary" %>
+    <%= form.submit "更新する" %>
+  </div>
+<% end %>

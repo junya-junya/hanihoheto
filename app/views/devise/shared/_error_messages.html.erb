@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <div class="form-errors" data-turbo-cache="false">
+    <h2>入力内容を確認してください。</h2>
+    <ul>
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

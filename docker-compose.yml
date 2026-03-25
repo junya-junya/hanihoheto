@@ -1,0 +1,37 @@
+name: hanihoheto
+
+services:
+  web:
+    build: .
+    command: bash -lc "bundle exec rails db:prepare && bundle exec rails server -b 0.0.0.0"
+    volumes:
+      - .:/app
+      - bundle-data:/usr/local/bundle
+    ports:
+      - "${HANIHOHETO_WEB_PORT:-3002}:3000"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: hanihoheto_development
+      DATABASE_TEST_NAME: hanihoheto_test
+      APP_HOST_PORT: ${HANIHOHETO_WEB_PORT:-3002}
+      RAILS_ENV: development
+    depends_on:
+      - db
+    stdin_open: true
+    tty: true
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hanihoheto_development
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  bundle-data:
+  postgres-data:
