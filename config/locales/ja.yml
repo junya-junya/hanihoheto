@@ -1,0 +1,22 @@
+ja:
+  activerecord:
+    models:
+      profile: プロフィール
+      user: ユーザー
+    attributes:
+      profile:
+        bio: 自己紹介
+        display_name: 表示名
+        location: 居住地
+        occupation: 役割
+        website: ウェブサイト
+      user:
+        current_password: 現在のパスワード
+        email: メールアドレス
+        password: パスワード
+        password_confirmation: パスワード確認
+        remember_me: ログイン状態を保持する
+  helpers:
+    submit:
+      create: 登録する
+      update: 更新する
