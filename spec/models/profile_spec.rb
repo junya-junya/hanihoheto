@@ -31,6 +31,28 @@ RSpec.describe Profile, type: :model do
 
       expect(profile.website_url).to eq("https://example.com")
     end
+
+    it "http scheme は大文字小文字を区別せずそのまま使う" do
+      profile.website = "HTTP://example.com"
+
+      expect(profile.website_url).to eq("HTTP://example.com")
+    end
+  end
+
+  describe "website validation" do
+    it "前後の空白を除去する" do
+      profile.website = "  example.com  "
+      profile.valid?
+
+      expect(profile.website).to eq("example.com")
+    end
+
+    it "不正なURLは無効になる" do
+      profile.website = "https://exa mple.com"
+
+      expect(profile).not_to be_valid
+      expect(profile.errors[:website]).to include("は有効なURLを入力してください")
+    end
   end
 
   describe "uniqueness" do

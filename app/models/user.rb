@@ -5,6 +5,8 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   has_one :profile, dependent: :destroy, inverse_of: :user
+  has_many :sent_contact_requests, class_name: "ContactRequest", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
+  has_many :received_contact_requests, class_name: "ContactRequest", foreign_key: :receiver_id, dependent: :destroy, inverse_of: :receiver
 
   normalizes :email, with: ->(value) { value.to_s.strip.downcase }
 

@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_03_25_095918) do
+ActiveRecord::Schema[7.1].define(version: 2026_03_25_120010) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "contact_requests", force: :cascade do |t|
+    t.bigint "sender_id"
+    t.bigint "receiver_id"
+    t.text "message"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["receiver_id"], name: "index_contact_requests_on_receiver_id"
+    t.index ["sender_id"], name: "index_contact_requests_on_sender_id"
+  end
 
   create_table "profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -23,6 +34,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_03_25_095918) do
     t.string "occupation"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "received_contact_requests_count", default: 0, null: false
+    t.integer "approved_contact_requests_count", default: 0, null: false
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 

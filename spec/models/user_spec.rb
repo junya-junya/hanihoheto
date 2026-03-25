@@ -4,6 +4,8 @@ RSpec.describe User, type: :model do
   subject(:user) { build(:user) }
 
   it { is_expected.to have_one(:profile).dependent(:destroy) }
+  it { is_expected.to have_many(:sent_contact_requests).dependent(:destroy) }
+  it { is_expected.to have_many(:received_contact_requests).dependent(:destroy) }
 
   describe "callbacks" do
     it "作成時にプロフィールを自動生成する" do
