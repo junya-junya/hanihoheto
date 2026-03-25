@@ -1,0 +1,112 @@
+require "rails_helper"
+
+RSpec.describe "ContactRequests", type: :request do
+  describe "GET /profiles/:profile_id/contact_requests/new" do
+    it "未ログイン時はログイン画面へリダイレクトする" do
+      profile = create(:profile)
+
+      get new_profile_contact_request_path(profile)
+
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "ログイン済みユーザーでも送信先のメールアドレスは表示しない" do
+      sender = create(:user, email: "sender@example.com")
+      receiver = create(:user, email: "receiver@example.com")
+      sign_in sender
+
+      get new_profile_contact_request_path(receiver.profile)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(receiver.profile.display_name)
+      expect(response.body).not_to include(receiver.email)
+    end
+
+    it "自分自身のプロフィールには申請画面を開けない" do
+      sender = create(:user, email: "sender@example.com")
+      sign_in sender
+
+      get new_profile_contact_request_path(sender.profile)
+
+      expect(response).to redirect_to(profiles_path)
+    end
+  end
+
+  describe "POST /profiles/:profile_id/contact_requests" do
+    it "ログインユーザーが他ユーザーへ申請できる" do
+      sender = create(:user, email: "sender@example.com")
+      receiver = create(:user, email: "receiver@example.com")
+      sign_in sender
+
+      expect do
+        post profile_contact_requests_path(receiver.profile), params: {
+          contact_request: {
+            message: "一度お話ししたいです。"
+          }
+        }
+      end.to change(ContactRequest, :count).by(1)
+
+      expect(response).to redirect_to(profiles_path)
+      expect(ContactRequest.last.sender).to eq(sender)
+      expect(ContactRequest.last.receiver).to eq(receiver)
+      expect(ContactRequest.last.status).to eq("pending")
+    end
+
+    it "自分自身への申請は作成しない" do
+      sender = create(:user, email: "sender@example.com")
+      sign_in sender
+
+      expect do
+        post profile_contact_requests_path(sender.profile), params: {
+          contact_request: {
+            message: "自分宛てです。"
+          }
+        }
+      end.not_to change(ContactRequest, :count)
+
+      expect(response).to redirect_to(profiles_path)
+      expect(sender.profile.reload.received_contact_requests_count).to eq(0)
+    end
+  end
+
+  describe "GET /contact_requests/received" do
+    it "ログイン済みユーザーには受信一覧画面を返す" do
+      receiver = create(:user, email: "receiver@example.com")
+      sender = create(:user, email: "sender@example.com")
+      create(:contact_request, sender: sender, receiver: receiver, message: "ぜひご相談したいです。")
+      sign_in receiver
+
+      get received_contact_requests_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("ぜひご相談したいです。")
+      expect(response.body).to include(sender.profile.display_name)
+      expect(response.body).not_to include(sender.email)
+    end
+  end
+
+  describe "PATCH /contact_requests/:id/approve" do
+    it "受信者が申請を承認できる" do
+      receiver = create(:user, email: "receiver@example.com")
+      sender = create(:user, email: "sender@example.com")
+      contact_request = create(:contact_request, sender: sender, receiver: receiver, status: "pending")
+      sign_in receiver
+
+      patch approve_contact_request_path(contact_request)
+
+      expect(response).to redirect_to(received_contact_requests_path)
+      expect(contact_request.reload.status).to eq("approved")
+    end
+
+    it "自分自身の申請は承認できない" do
+      user = create(:user, email: "self@example.com")
+      contact_request = create(:contact_request, sender: user, receiver: user, status: "pending")
+      sign_in user
+
+      patch approve_contact_request_path(contact_request)
+
+      expect(response).to redirect_to(received_contact_requests_path)
+      expect(contact_request.reload.status).to eq("pending")
+    end
+  end
+end

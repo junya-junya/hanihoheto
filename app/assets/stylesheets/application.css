@@ -208,7 +208,8 @@ input[type="submit"] {
 .hero__actions,
 .form-actions,
 .auth-links,
-.panel__header {
+.panel__header,
+.page-header__actions {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -287,6 +288,12 @@ input[type="submit"] {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
+.profile-stack,
+.request-list {
+  display: grid;
+  gap: 12px;
+}
+
 .profile-card {
   display: grid;
   gap: 16px;
@@ -333,6 +340,38 @@ input[type="submit"] {
 .profile-card__details dd,
 .profile-card__bio p {
   margin: 0;
+}
+
+.request-card {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid rgba(220, 205, 190, 0.75);
+  border-radius: 22px;
+  background: var(--surface-strong);
+}
+
+.request-card__head,
+.request-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.request-card__head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.request-card__meta,
+.request-card__body p {
+  margin: 0;
+}
+
+.request-card__meta {
+  color: var(--muted);
 }
 
 .empty-state {
