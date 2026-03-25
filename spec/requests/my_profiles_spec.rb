@@ -30,5 +30,15 @@ RSpec.describe "MyProfiles", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(user.profile.reload.display_name).not_to eq("")
     end
+
+    it "不正なURLは更新しない" do
+      user = create(:user)
+      sign_in user
+
+      patch my_profile_path, params: { profile: { website: "https://exa mple.com" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.profile.reload.website).not_to eq("https://exa mple.com")
+    end
   end
 end
