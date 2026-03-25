@@ -5,7 +5,10 @@
     <p class="lead">自分の公開情報を確認しながら、他のユーザーのプロフィールを一覧で確認できます。</p>
   </div>
 
-  <%= link_to "プロフィールを編集", edit_my_profile_path, class: "button button--primary" %>
+  <div class="page-header__actions">
+    <%= link_to "受信申請を見る", received_contact_requests_path, class: "button button--secondary" %>
+    <%= link_to "プロフィールを編集", edit_my_profile_path, class: "button button--primary" %>
+  </div>
 </section>
 
 <section class="dashboard">
@@ -33,7 +36,10 @@
     <% if @profiles.any? %>
       <div class="profile-grid" data-testid="directory-list">
         <% @profiles.each do |profile| %>
-          <%= render "profile_card", profile: profile %>
+          <div class="profile-stack">
+            <%= render "profile_card", profile: profile %>
+            <%= link_to "コンタクト申請を送る", new_profile_contact_request_path(profile), class: "button button--secondary" %>
+          </div>
         <% end %>
       </div>
     <% else %>

@@ -1,0 +1,34 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">コンタクト申請</p>
+    <h1><%= @profile.display_name %> さんへ連絡する</h1>
+    <p class="lead">メッセージを送ると、相手の受信一覧に表示されます。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="meta-strip">
+    <div>
+      <p class="meta-strip__label">送信先</p>
+      <strong><%= @profile.display_name %></strong>
+    </div>
+
+    <div>
+      <p class="meta-strip__label">メールアドレス</p>
+      <strong><%= @profile.user.email %></strong>
+    </div>
+  </div>
+
+  <%= form_with model: @contact_request, url: profile_contact_requests_path(@profile), class: "stacked-form" do |form| %>
+    <div class="field field--full">
+      <%= form.label :message, "メッセージ" %>
+      <%= form.text_area :message, rows: 6, placeholder: "例: お仕事の相談をさせてください。" %>
+      <span class="field__hint">入力内容はそのまま相手に送信されます。</span>
+    </div>
+
+    <div class="form-actions">
+      <%= link_to "キャンセル", profiles_path, class: "button button--secondary" %>
+      <%= form.submit "送信する" %>
+    </div>
+  <% end %>
+</section>
