@@ -98,15 +98,17 @@ RSpec.describe "ContactRequests", type: :request do
       expect(contact_request.reload.status).to eq("approved")
     end
 
-    it "自分自身の申請は承認できない" do
-      user = create(:user, email: "self@example.com")
-      contact_request = create(:contact_request, sender: user, receiver: user, status: "pending")
-      sign_in user
+    it "承認済み申請を再承認しても状態は変わらない" do
+      receiver = create(:user, email: "receiver@example.com")
+      sender = create(:user, email: "sender@example.com")
+      contact_request = create(:contact_request, sender: sender, receiver: receiver, status: "approved")
+      sign_in receiver
 
       patch approve_contact_request_path(contact_request)
 
       expect(response).to redirect_to(received_contact_requests_path)
-      expect(contact_request.reload.status).to eq("pending")
+      expect(flash[:notice]).to eq("この申請はすでに承認済みです。")
+      expect(contact_request.reload.status).to eq("approved")
     end
   end
 end
