@@ -1,9 +1,15 @@
 ja:
   activerecord:
     models:
+      contact_request: コンタクト申請
       profile: プロフィール
       user: ユーザー
     attributes:
+      contact_request:
+        message: メッセージ
+        receiver: 送信先
+        sender: 送信者
+        status: ステータス
       profile:
         bio: 自己紹介
         display_name: 表示名

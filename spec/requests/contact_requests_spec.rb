@@ -45,11 +45,58 @@ RSpec.describe "ContactRequests", type: :request do
           }
         }
       end.to change(ContactRequest, :count).by(1)
+        .and have_enqueued_mail(ContactRequestMailer, :requested)
 
       expect(response).to redirect_to(profiles_path)
       expect(ContactRequest.last.sender).to eq(sender)
       expect(ContactRequest.last.receiver).to eq(receiver)
       expect(ContactRequest.last.status).to eq("pending")
+      expect(receiver.profile.reload.received_contact_requests_count).to eq(1)
+    end
+
+    it "空白メッセージでは 422 で再描画する" do
+      sender = create(:user, email: "sender@example.com")
+      receiver = create(:user, email: "receiver@example.com")
+      sign_in sender
+
+      expect do
+        post profile_contact_requests_path(receiver.profile), params: {
+          contact_request: {
+            message: "   "
+          }
+        }
+      end.not_to change(ContactRequest, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("入力内容を確認してください。")
+      expect(response.body).to include("メッセージを入力してください")
+      expect(receiver.profile.reload.received_contact_requests_count).to eq(0)
+      expect(enqueued_jobs).to be_empty
+    end
+
+    it "pending の重複申請は notice を出して作成しない" do
+      sender = create(:user, email: "sender@example.com")
+      receiver = create(:user, email: "receiver@example.com")
+      ContactRequest.submit!(
+        sender: sender,
+        receiver: receiver,
+        message: "最初の申請です。"
+      )
+      clear_enqueued_jobs
+      sign_in sender
+
+      expect do
+        post profile_contact_requests_path(receiver.profile), params: {
+          contact_request: {
+            message: "重複した申請です。"
+          }
+        }
+      end.not_to change(ContactRequest, :count)
+
+      expect(response).to redirect_to(profiles_path)
+      expect(flash[:notice]).to eq("すでにコンタクト申請を送っています。")
+      expect(receiver.profile.reload.received_contact_requests_count).to eq(1)
+      expect(enqueued_jobs).to be_empty
     end
 
     it "自分自身への申請は作成しない" do
@@ -66,6 +113,7 @@ RSpec.describe "ContactRequests", type: :request do
 
       expect(response).to redirect_to(profiles_path)
       expect(sender.profile.reload.received_contact_requests_count).to eq(0)
+      expect(enqueued_jobs).to be_empty
     end
   end
 
@@ -90,12 +138,15 @@ RSpec.describe "ContactRequests", type: :request do
       receiver = create(:user, email: "receiver@example.com")
       sender = create(:user, email: "sender@example.com")
       contact_request = create(:contact_request, sender: sender, receiver: receiver, status: "pending")
+      clear_enqueued_jobs
       sign_in receiver
 
-      patch approve_contact_request_path(contact_request)
+      expect { patch approve_contact_request_path(contact_request) }
+        .to have_enqueued_mail(ContactRequestMailer, :approved)
 
       expect(response).to redirect_to(received_contact_requests_path)
       expect(contact_request.reload.status).to eq("approved")
+      expect(receiver.profile.reload.approved_contact_requests_count).to eq(1)
     end
 
     it "承認済み申請を再承認しても状態は変わらない" do
@@ -109,6 +160,8 @@ RSpec.describe "ContactRequests", type: :request do
       expect(response).to redirect_to(received_contact_requests_path)
       expect(flash[:notice]).to eq("この申請はすでに承認済みです。")
       expect(contact_request.reload.status).to eq("approved")
+      expect(receiver.profile.reload.approved_contact_requests_count).to eq(0)
+      expect(enqueued_jobs).to be_empty
     end
   end
 end

@@ -1,51 +1,25 @@
 class ContactRequestsController < AuthenticatedController
-  def new
-    @profile = Profile.find(params[:profile_id])
-    if @profile.user_id == current_user.id
-      redirect_to profiles_path, alert: "自分自身にはコンタクト申請できません。"
-      return
-    end
+  before_action :set_receiver_profile, only: %i[new create]
+  before_action :redirect_if_requesting_own_profile!, only: %i[new create]
+  before_action :set_received_contact_request, only: :approve
 
+  def new
     @contact_request = ContactRequest.new
   end
 
   def create
-    @profile = Profile.find(params[:profile_id])
-    if @profile.user_id == current_user.id
-      redirect_to profiles_path, alert: "自分自身にはコンタクト申請できません。"
-      return
-    end
-
-    @contact_request = ContactRequest.new(
-      sender_id: current_user.id,
-      receiver_id: @profile.user_id,
-      message: params.dig(:contact_request, :message),
-      status: "pending"
+    @contact_request = ContactRequest.submit!(
+      sender: current_user,
+      receiver: @receiver_profile.user,
+      message: contact_request_params[:message]
     )
 
-    begin
-      if params.dig(:contact_request, :message).to_s.strip == ""
-        flash.now[:alert] = "メッセージを入力してください。"
-        render :new, status: :unprocessable_content
-        return
-      end
-
-      old_one = ContactRequest.where(sender_id: current_user.id, receiver_id: @profile.user_id, status: "pending").first
-      if old_one
-        redirect_to profiles_path, notice: "すでにコンタクト申請を送っています。"
-        return
-      end
-
-      ContactRequestMailer.requested(@profile.user, current_user, params.dig(:contact_request, :message)).deliver_now
-      @contact_request.save!
-      p = @profile
-      p.received_contact_requests_count = p.received_contact_requests_count.to_i + 1
-      p.save!
-
-      redirect_to profiles_path, notice: "#{@profile.display_name}さんへコンタクト申請を送りました。"
-    rescue StandardError
-      redirect_to profiles_path, alert: "コンタクト申請に失敗しました。"
-    end
+    redirect_to profiles_path, notice: "#{@receiver_profile.display_name}さんへコンタクト申請を送りました。"
+  rescue ContactRequest::DuplicatePendingRequestError
+    redirect_to profiles_path, notice: ContactRequest::DUPLICATE_PENDING_REQUEST_MESSAGE
+  rescue ActiveRecord::RecordInvalid => error
+    @contact_request = error.record
+    render :new, status: :unprocessable_content
   end
 
   def received
@@ -53,28 +27,30 @@ class ContactRequestsController < AuthenticatedController
   end
 
   def approve
-    begin
-      x = current_user.received_contact_requests.find(params[:id])
-      if x.sender_id == current_user.id
-        redirect_to received_contact_requests_path, alert: "自分自身の申請は承認できません。"
-        return
-      end
+    @contact_request.approve!
 
-      if x.status == "approved"
-        redirect_to received_contact_requests_path, notice: "この申請はすでに承認済みです。"
-        return
-      end
+    redirect_to received_contact_requests_path, notice: "#{@contact_request.sender.profile.display_name}さんの申請を承認しました。"
+  rescue ContactRequest::AlreadyApprovedError
+    redirect_to received_contact_requests_path, notice: "この申請はすでに承認済みです。"
+  end
 
-      ContactRequestMailer.approved(x.sender, current_user, x.message).deliver_now
-      x.status = "approved"
-      x.save!
-      p = current_user.profile
-      p.approved_contact_requests_count = p.approved_contact_requests_count.to_i + 1
-      p.save!
+  private
 
-      redirect_to received_contact_requests_path, notice: "#{x.sender.profile.display_name}さんの申請を承認しました。"
-    rescue StandardError
-      redirect_to received_contact_requests_path, alert: "承認に失敗しました。"
-    end
+  def set_receiver_profile
+    @receiver_profile = Profile.find(params[:profile_id])
+  end
+
+  def redirect_if_requesting_own_profile!
+    return unless @receiver_profile.user_id == current_user.id
+
+    redirect_to profiles_path, alert: "自分自身にはコンタクト申請できません。"
+  end
+
+  def set_received_contact_request
+    @contact_request = current_user.received_contact_requests.includes(sender: :profile).find(params[:id])
+  end
+
+  def contact_request_params
+    params.require(:contact_request).permit(:message)
   end
 end

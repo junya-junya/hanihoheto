@@ -1,7 +1,7 @@
 <section class="page-header">
   <div>
     <p class="eyebrow">コンタクト申請</p>
-    <h1><%= @profile.display_name %> さんへ連絡する</h1>
+    <h1><%= @receiver_profile.display_name %> さんへ連絡する</h1>
     <p class="lead">メッセージを送ると、相手の受信一覧に表示されます。</p>
   </div>
 </section>
@@ -10,11 +10,22 @@
   <div class="meta-strip">
     <div>
       <p class="meta-strip__label">送信先</p>
-      <strong><%= @profile.display_name %></strong>
+      <strong><%= @receiver_profile.display_name %></strong>
     </div>
   </div>
 
-  <%= form_with model: @contact_request, url: profile_contact_requests_path(@profile), class: "stacked-form" do |form| %>
+  <%= form_with model: @contact_request, url: profile_contact_requests_path(@receiver_profile), class: "stacked-form" do |form| %>
+    <% if @contact_request.errors.any? %>
+      <section class="form-errors">
+        <h2>入力内容を確認してください。</h2>
+        <ul>
+          <% @contact_request.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
     <div class="field field--full">
       <%= form.label :message, "メッセージ" %>
       <%= form.text_area :message, rows: 6, placeholder: "例: お仕事の相談をさせてください。" %>

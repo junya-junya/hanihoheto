@@ -1,16 +1,18 @@
 class ContactRequestMailer < ApplicationMailer
-  def requested(user, from_user, text)
-    @user = user
-    @from_user = from_user
-    @text = text
+  def requested
+    @contact_request = params[:contact_request]
+    @user = @contact_request.receiver
+    @from_user = @contact_request.sender
+    @text = @contact_request.message
 
     mail to: @user.email, subject: "コンタクト申請が届きました"
   end
 
-  def approved(user, by_user, text)
-    @user = user
-    @by_user = by_user
-    @text = text
+  def approved
+    @contact_request = params[:contact_request]
+    @user = @contact_request.sender
+    @by_user = @contact_request.receiver
+    @text = @contact_request.message
 
     mail to: @user.email, subject: "コンタクト申請が承認されました"
   end
