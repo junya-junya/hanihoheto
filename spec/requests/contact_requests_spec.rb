@@ -81,6 +81,7 @@ RSpec.describe "ContactRequests", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("ぜひご相談したいです。")
       expect(response.body).to include(sender.profile.display_name)
+      expect(response.body).not_to include(sender.email)
     end
   end
 
