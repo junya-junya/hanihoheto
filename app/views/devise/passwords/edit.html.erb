@@ -1,0 +1,32 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <p class="eyebrow">Recovery</p>
+    <h1>新しいパスワードを設定</h1>
+
+    <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "stacked-form" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+      <%= f.hidden_field :reset_password_token %>
+
+      <div class="field">
+        <%= f.label :password, "新しいパスワード" %>
+        <% if @minimum_password_length %>
+          <span class="field__hint"><%= @minimum_password_length %>文字以上で入力してください。</span>
+        <% end %>
+        <%= f.password_field :password, autofocus: true, autocomplete: "new-password" %>
+      </div>
+
+      <div class="field">
+        <%= f.label :password_confirmation, "新しいパスワード確認" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password" %>
+      </div>
+
+      <div class="form-actions">
+        <%= f.submit "パスワードを更新する" %>
+      </div>
+    <% end %>
+
+    <div class="auth-links">
+      <%= render "devise/shared/links" %>
+    </div>
+  </div>
+</section>

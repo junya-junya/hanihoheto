@@ -1,0 +1,32 @@
+<section class="hero">
+  <h1>プロフィールを手早く整えて、他のユーザーを一覧で確認できます。</h1>
+  <p class="lead">
+    シンプルなプロフィール共有アプリです。メールアドレスで認証し、
+    自分のプロフィールを更新しながら他ユーザーの情報を確認できます。
+  </p>
+
+  <div class="hero__actions">
+    <%= link_to "新規登録する", new_user_registration_path, class: "button button--primary" %>
+    <%= link_to "ログインする", new_user_session_path, class: "button button--secondary" %>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="feature-card">
+    <p class="eyebrow">認証</p>
+    <h2>Deviseで安全にログイン</h2>
+    <p>登録、ログイン、パスワード再設定を含む基本認証をRails標準寄りの構成で実装しています。</p>
+  </article>
+
+  <article class="feature-card">
+    <p class="eyebrow">プロフィール</p>
+    <h2>自分の公開情報を更新</h2>
+    <p>表示名、役割、居住地、ウェブサイト、自己紹介をいつでも更新できます。</p>
+  </article>
+
+  <article class="feature-card">
+    <p class="eyebrow">一覧</p>
+    <h2>他ユーザーを見つけやすい</h2>
+    <p>自分以外のプロフィールを見やすいカード一覧で確認でき、最低限の情報共有に十分なUIです。</p>
+  </article>
+</section>

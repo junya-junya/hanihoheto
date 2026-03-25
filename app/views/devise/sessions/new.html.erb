@@ -1,0 +1,36 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <p class="eyebrow">Login</p>
+    <h1>ログイン</h1>
+    <p class="lead">登録済みのメールアドレスとパスワードを入力してください。</p>
+
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "stacked-form" }) do |f| %>
+      <div class="field">
+        <%= f.label :email, "メールアドレス" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+      </div>
+
+      <div class="field">
+        <%= f.label :password, "パスワード" %>
+        <%= f.password_field :password, autocomplete: "current-password" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div class="field">
+          <label>
+            <%= f.check_box :remember_me %>
+            ログイン状態を保持する
+          </label>
+        </div>
+      <% end %>
+
+      <div class="form-actions">
+        <%= f.submit "ログインする" %>
+      </div>
+    <% end %>
+
+    <div class="auth-links">
+      <%= render "devise/shared/links" %>
+    </div>
+  </div>
+</section>

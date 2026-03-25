@@ -1,0 +1,43 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">ディレクトリ</p>
+    <h1>プロフィール一覧</h1>
+    <p class="lead">自分の公開情報を確認しながら、他のユーザーのプロフィールを一覧で確認できます。</p>
+  </div>
+
+  <%= link_to "プロフィールを編集", edit_my_profile_path, class: "button button--primary" %>
+</section>
+
+<section class="dashboard">
+  <section class="panel" id="my-profile">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">あなたの情報</p>
+        <h2>あなたの公開プロフィール</h2>
+      </div>
+
+      <span class="pill">あなた</span>
+    </div>
+
+    <%= render "profile_card", profile: @my_profile, highlight: true %>
+  </section>
+
+  <section class="panel" id="directory">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">他のユーザー</p>
+        <h2>他のユーザー <%= @profiles.count %> 人</h2>
+      </div>
+    </div>
+
+    <% if @profiles.any? %>
+      <div class="profile-grid" data-testid="directory-list">
+        <% @profiles.each do |profile| %>
+          <%= render "profile_card", profile: profile %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">まだ他のユーザーが登録されていません。新しいプロフィールが作成されるとここに表示されます。</div>
+    <% end %>
+  </section>
+</section>
